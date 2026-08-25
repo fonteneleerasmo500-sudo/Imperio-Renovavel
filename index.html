@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Império Renovável</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b140b;color:#e2e8f0;font-family:'Nunito',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+#start-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:2000;overflow:hidden}
+#start-bg{position:absolute;inset:0;background:linear-gradient(180deg,#87CEEB 0%,#98D8AA 40%,#6B8E23 70%,#556B2F 100%);filter:blur(10px) brightness(.65);transform:scale(1.2)}
+.start-card{position:relative;background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-radius:28px;padding:48px 56px;width:480px;box-shadow:0 35px 70px -20px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.8);color:#1e293b}
+.start-card h1{font-family:'Press Start 2P',cursive;font-size:26px;color:#0f766e;text-align:center;margin-bottom:12px;line-height:1.5;text-shadow:0 3px 0 #0d9488}
+.start-card .subtitle{text-align:center;color:#64748b;font-size:15px;margin-bottom:32px}
+.start-card label{display:block;font-weight:700;font-size:14px;color:#334155;margin-bottom:8px}
+.start-card input{width:100%;padding:15px 18px;border:2px solid #e2e8f0;border-radius:14px;font-size:16px;font-family:inherit;margin-bottom:22px;background:#f8fafc;color:#0f172a;transition:.25s}
+.start-card input:focus{outline:none;border-color:#0d9488;background:#fff;box-shadow:0 0 0 5px rgba(13,148,136,.18)}
+.gender-options{display:flex;gap:12px;margin-bottom:30px}
+.gender-btn{flex:1;padding:15px 8px;border:2px solid #e2e8f0;border-radius:14px;background:#f8fafc;cursor:pointer;text-align:center;font-weight:700;font-size:14px;color:#475569;transition:.25s}
+.gender-btn:hover{border-color:#94a3b8;transform:translateY(-1px)}
+.gender-btn.selected{background:#0d9488;border-color:#0d9488;color:#fff;transform:translateY(-3px);box-shadow:0 6px 15px rgba(13,148,136,.3)}
+#start-btn{width:100%;padding:18px;background:linear-gradient(135deg,#0d9488,#0f766e);color:#fff;border:none;border-radius:14px;font-size:18px;font-weight:800;cursor:pointer;transition:.25s;box-shadow:0 8px 25px rgba(13,148,136,.4)}
+#start-btn:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(13,148,136,.5)}
+header{background:linear-gradient(90deg,#142814,#1f3a1f);padding:12px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #6b8e23;box-shadow:0 6px 25px rgba(0,0,0,.4)}
+header h1{font-family:'Press Start 2P',cursive;font-size:15px;color:#e8f5e9;letter-spacing:1px}
+.stats{display:flex;gap:10px;font-size:13px;flex-wrap:wrap}
+.stat{background:rgba(0,0,0,.45);padding:7px 13px;border-radius:11px;border:1px solid #3d6b3d;display:flex;align-items:center;gap:5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.stat span{color:#a5d6a7;font-weight:800}
+.main{display:flex;flex:1;overflow:hidden}
+#game-container{flex:1;position:relative;background:#152515;overflow:hidden}
+canvas{display:block;cursor:crosshair}
+.sidebar{width:365px;background:#0f1a0f;border-left:3px solid #6b8e23;display:flex;flex-direction:column;overflow-y:auto}
+.panel{padding:14px;border-bottom:1px solid #1e2f1e}
+.panel h2{font-size:12px;color:#a5d6a7;margin-bottom:11px;text-transform:uppercase;letter-spacing:.8px;font-weight:800;display:flex;align-items:center;gap:6px}
+.resources-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
+.res-item{background:#152515;padding:8px 10px;border-radius:9px;display:flex;justify-content:space-between;border:1px solid #243824}
+.buildings{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.building-btn{background:#152515;border:2px solid #2d4a2d;border-radius:13px;padding:10px 6px;cursor:pointer;text-align:center;font-size:11px;transition:.25s;position:relative}
+.building-btn:hover{border-color:#6b8e23;background:#1e3a1e;transform:translateY(-3px);box-shadow:0 6px 15px rgba(0,0,0,.3)}
+.building-btn.selected{border-color:#a5d6a7;background:#1e4a1e;box-shadow:0 0 20px rgba(165,214,167,.45)}
+.building-btn.locked{opacity:.38;pointer-events:none}
+.building-btn .icon{font-size:26px;margin-bottom:3px}
+.building-btn .name{font-weight:700;color:#c8e6c9;margin:3px 0}
+.building-btn .cost{color:#81c784;font-size:10px;line-height:1.35}
+.tools-bar{display:flex;gap:8px;flex-wrap:wrap}
+.tool-btn{background:#152515;border:2px solid #3d5c3d;border-radius:11px;padding:10px 15px;cursor:pointer;font-size:13px;font-weight:700;color:#e8f5e9;transition:.25s}
+.tool-btn:hover{border-color:#6b8e23}
+.tool-btn.active{border-color:#fbbf24;background:#3a2a08;color:#fde68a;box-shadow:0 0 15px rgba(251,191,36,.35)}
+.ranking{list-style:none;max-height:245px;overflow-y:auto}
+.ranking li{display:flex;justify-content:space-between;align-items:center;padding:8px 11px;margin-bottom:5px;background:#152515;border-radius:10px;font-size:12px;border-left:4px solid #558b2f;transition:.2s}
+.ranking li:hover{background:#1c301c}
+.ranking li.you{border-left-color:#a5d6a7;background:#1a3a1a}
+.ranking li.npc{border-left-color:#f59e0b}
+.ranking li.elite{border-left-color:#ef4444}
+.fame{color:#fbbf24;font-size:10px}
+.log{font-size:11px;max-height:125px;overflow-y:auto;background:#081208;padding:10px;border-radius:10px;color:#81c784;line-height:1.5}
+.controls{padding:13px;background:#081208;display:flex;gap:7px;flex-wrap:wrap}
+button.action{background:#558b2f;color:#fff;border:none;padding:11px 15px;border-radius:10px;cursor:pointer;font-weight:700;font-size:12px;transition:.25s}
+button.action:hover{background:#689f38;transform:translateY(-2px)}
+button.action.secondary{background:#2d4a2d}
+button.action.secondary:hover{background:#3d5c3d}
+.overlay-info{position:absolute;background:rgba(0,0,0,.78);padding:9px 15px;border-radius:22px;font-size:12px;z-index:10;font-weight:700;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 15px rgba(0,0,0,.3)}
+.day-night{top:14px;left:14px}
+.date-info{top:14px;right:14px}
+.location-info{bottom:14px;left:14px;color:#a5d6a7}
+.weather-info{bottom:14px;right:14px}
+.message{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#558b2f,#689f38);color:#fff;padding:14px 32px;border-radius:32px;font-weight:800;z-index:300;opacity:0;transition:.4s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:15px}
+.message.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:1500;backdrop-filter:blur(6px)}
+.modal.show{display:flex}
+.modal-content{background:#152515;border:3px solid #6b8e23;border-radius:22px;padding:28px;width:520px;max-height:85vh;overflow-y:auto;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+.modal-content h2{color:#a5d6a7;margin-bottom:18px;font-size:20px}
+.market-item{display:flex;flex-direction:column;gap:10px;padding:14px;background:#0f1a0f;border-radius:12px;margin-bottom:12px;border:1px solid #243824}
+.market-item-header{display:flex;justify-content:space-between;align-items:center}
+.market-item-name{font-weight:700;font-size:15px}
+.market-item-price{color:#81c784;font-weight:700}
+.qty-controls{display:flex;align-items:center;gap:8px}
+.qty-btn{width:32px;height:32px;border:none;border-radius:8px;background:#2d4a2d;color:#fff;font-size:18px;font-weight:700;cursor:pointer;transition:.2s}
+.qty-btn:hover{background:#3d5c3d}
+.qty-input{width:60px;height:32px;text-align:center;border:2px solid #3d5c3d;border-radius:8px;background:#152515;color:#e2e8f0;font-size:15px;font-weight:700}
+.market-actions{display:flex;gap:8px}
+.market-actions button{flex:1;padding:9px 12px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;transition:.2s}
+.btn-buy{background:#558b2f;color:#fff}
+.btn-buy:hover{background:#689f38}
+.btn-sell{background:#e65100;color:#fff}
+.btn-sell:hover{background:#f57c00}
+.achievement{background:#152515;padding:11px 14px;border-radius:11px;margin-bottom:9px;border-left:4px solid #fbbf24;font-size:13px}
+.achievement.locked{opacity:.45;border-left-color:#555}
+.backpack-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.backpack-item{background:#0f1a0f;padding:12px 14px;border-radius:12px;border:1px solid #243824;display:flex;justify-content:space-between;align-items:center}
+.backpack-item .name{font-weight:700;font-size:14px}
+.backpack-item .qty{color:#a5d6a7;font-weight:800;font-size:16px}
+.backpack-info{background:#0f1a0f;padding:14px;border-radius:12px;margin-bottom:16px;border:1px solid #243824}
+.backpack-info div{display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px}
+.backpack-info div:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+<div id="start-screen">
+<div id="start-bg"></div>
+<div class="start-card">
+<h1>⚡ IMPÉRIO<br>RENOVÁVEL</h1>
+<p class="subtitle">Construa o maior império de energia limpa do mundo</p>
+<label>Seu Nome</label>
+<input type="text" id="playerNameInput" maxlength="14" placeholder="Digite seu nome..." value="EcoHero">
+<label>Escolha seu Gênero</label>
+<div class="gender-options">
+<div class="gender-btn selected" data-gender="male" onclick="selectGender(this)">♂️ Masculino</div>
+<div class="gender-btn" data-gender="female" onclick="selectGender(this)">♀️ Feminino</div>
+<div class="gender-btn" data-gender="other" onclick="selectGender(this)">⚪ Outro</div>
+</div>
+<button id="start-btn" onclick="startGame()">Começar Aventura</button>
+</div>
+</div>
+
+<header>
+<h1>⚡ IMPÉRIO RENOVÁVEL</h1>
+<div class="stats">
+<div class="stat">💰 <span id="money">1200</span></div>
+<div class="stat">⚡ <span id="energy">0</span> MW</div>
+<div class="stat">⭐ <span id="fame">0</span></div>
+<div class="stat">🔋 <span id="batteries">0</span></div>
+<div class="stat">🔬 <span id="tech">1.00x</span></div>
+<div class="stat">🏆 <span id="rank">-</span></div>
+</div>
+</header>
+
+<div class="main">
+<div id="game-container">
+<div class="overlay-info day-night" id="dayNight">☀️ Dia</div>
+<div class="overlay-info date-info" id="dateInfo">Dia 1 • Mês 1 • Ano 1</div>
+<div class="overlay-info location-info" id="locationInfo">Vilarejo • E = interagir | Clique = mover</div>
+<div class="overlay-info weather-info" id="weatherInfo">☀️ Ensolarado</div>
+<canvas id="canvas" width="1200" height="800"></canvas>
+</div>
+
+<div class="sidebar">
+<div class="panel">
+<h2>🛠️ Ferramentas</h2>
+<div class="tools-bar">
+<div class="tool-btn active" id="tool-hand" onclick="selectTool('hand')">✋ Mão</div>
+<div class="tool-btn" id="tool-pickaxe" onclick="selectTool('pickaxe')">⛏️ Picareta</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>📦 Recursos</h2>
+<div class="resources-grid" id="resources"></div>
+</div>
+
+<div class="panel">
+<h2>🏗️ Construções <span style="font-size:10px;color:#81c784">(1-7)</span></h2>
+<div class="buildings" id="buildings"></div>
+</div>
+
+<div class="panel">
+<h2>🏆 Ranking Mundial</h2>
+<ul class="ranking" id="ranking"></ul>
+</div>
+
+<div class="panel">
+<h2>📜 Registro</h2>
+<div class="log" id="log"></div>
+</div>
+
+<div class="controls">
+<button class="action" onclick="sellEnergy()">💰 Vender Energia</button>
+<button class="action secondary" onclick="craftCar()">🚗 Carro (50🔋)</button>
+<button class="action secondary" onclick="openMarket()">🛒 Mercado</button>
+<button class="action secondary" onclick="openBackpack()">🎒 Mochila</button>
+<button class="action secondary" onclick="openAchievements()">🏅 Conquistas</button>
+<button class="action secondary" onclick="saveGame()">💾 Salvar</button>
+<button class="action secondary" onclick="loadGame()">📂 Carregar</button>
+<button class="action secondary" onclick="pauseGame()">⏸️</button>
+</div>
+</div>
+</div>
+
+<!-- MODAL MERCADO -->
+<div class="modal" id="marketModal">
+<div class="modal-content" style="width:560px">
+<h2>🛒 Mercado de Recursos</h2>
+<p style="color:#81c784;font-size:13px;margin-bottom:16px">Escolha a quantidade que deseja comprar ou vender</p>
+<div id="marketList"></div>
+<button class="action" style="width:100%;margin-top:14px" onclick="closeMarket()">Fechar</button>
+</div>
+</div>
+
+<!-- MODAL MOCHILA -->
+<div class="modal" id="backpackModal">
+<div class="modal-content" style="width:540px">
+<h2>🎒 Mochila do Aventureiro</h2>
+<div class="backpack-info" id="backpackInfo"></div>
+<h3 style="color:#a5d6a7;margin-bottom:12px;font-size:15px">Recursos</h3>
+<div class="backpack-grid" id="backpackGrid"></div>
+<button class="action" style="width:100%;margin-top:18px" onclick="closeBackpack()">Fechar</button>
+</div>
+</div>
+
+<div class="modal" id="houseModal">
+<div class="modal-content" style="width:600px">
+<h2>🏠 Interior da Casa</h2>
+<canvas id="houseCanvas" width="540" height="360" style="border-radius:16px;background:#3e2723;display:block;margin:0 auto 16px"></canvas>
+<p style="text-align:center;color:#a5d6a7;font-size:14px;margin-bottom:14px" id="houseEnergyText">Energia da casa: 0 MW</p>
+<button class="action" style="width:100%" onclick="exitHouse()">Sair da Casa</button>
+</div>
+</div>
+
+<div class="modal" id="achievementsModal">
+<div class="modal-content">
+<h2>🏅 Conquistas</h2>
+<div id="achievementsList"></div>
+<button class="action" style="width:100%;margin-top:14px" onclick="closeAchievements()">Fechar</button>
+</div>
+</div>
+
+<div class="message" id="message"></div>
+
+<script>
+const TILE=48,COLS=55,ROWS=38,CANVAS_W=1200,CANVAS_H=800,DAY_DURATION=280000,FULL_DAY=DAY_DURATION*2;
+const ORES={
+  stone:{name:"Pedra",color:"#78716c",hard:1,minPick:0},
+  coal:{name:"Carvão",color:"#1c1917",hard:1,minPick:0},
+  copper:{name:"Cobre",color:"#ea580c",hard:2,minPick:1},
+  iron:{name:"Ferro",color:"#94a3b8",hard:3,minPick:1},
+  silver:{name:"Prata",color:"#e2e8f0",hard:3,minPick:2},
+  gold:{name:"Ouro",color:"#eab308",hard:4,minPick:2},
+  silicon:{name:"Silício",color:"#38bdf8",hard:3,minPick:1},
+  crystal:{name:"Cristal",color:"#c084fc",hard:5,minPick:3}
+};
+const BUILDINGS={
+  solar:{name:"Painel Solar",icon:"☀️",cost:{money:120,wood:8,copper:6,silicon:4},production:14,color:"#fbbf24",key:"1"},
+  wind:{name:"Turbina Eólica",icon:"💨",cost:{money:200,wood:10,iron:12,copper:8},production:22,color:"#38bdf8",needsBatteries:60,key:"2"},
+  hydro:{name:"Usina Hidro",icon:"💧",cost:{money:420,stone:18,iron:14,copper:10},production:55,color:"#22d3ee",key:"3"},
+  battery:{name:"Bateria",icon:"🔋",cost:{money:160,copper:10,iron:8,gold:2},production:0,color:"#a78bfa",key:"4"},
+  research:{name:"Centro Pesquisa",icon:"🔬",cost:{money:550,wood:15,iron:12,gold:5,silicon:8},production:8,color:"#f472b6",key:"5"},
+  house:{name:"Casa",icon:"🏠",cost:{money:240,wood:25,stone:18},production:0,color:"#c62828",isHouse:true,key:"6"},
+  market:{name:"Mercado",icon:"🛒",cost:{money:350,wood:16,stone:12,iron:6},production:0,color:"#f59e0b",isMarket:true,key:"7"}
+};
+
+const RESOURCE_NAMES={
+  wood:"🪵 Madeira",stone:"🪨 Pedra",coal:"⬛ Carvão",copper:"🟠 Cobre",
+  iron:"⚙️ Ferro",silver:"⚪ Prata",gold:"🟡 Ouro",silicon:"💎 Silício",crystal:"✨ Cristal"
+};
+
+let selectedBuilding=null,currentTool="hand",isDay=true,gameTime=0,dayCount=1,monthCount=1,yearCount=1;
+let paused=false,tick=0,gameStarted=false,selectedGender="male",isInCave=false,isInHouse=false,inCar=false,victoryShown=false;
+let weather="sunny",weatherTimer=0;
+const map=[],caveMap=[],decorations=[],groundItems=[],torches=[],cars=[];
+const player={
+  id:0,name:"Você",gender:"male",x:900,y:700,speed:3.1,color:"#4caf50",
+  energy:0,money:1200,batteries:0,
+  resources:{wood:55,stone:40,coal:15,copper:18,iron:12,silver:3,gold:4,silicon:9,crystal:0},
+  pickaxeLevel:1,buildings:0,efficiency:1,fame:0,isPlayer:true,
+  targetX:null,targetY:null,walkFrame:0,aggressive:0
+};
+
+const npcs=[
+  {id:1,name:"EcoCorp",gender:"male",x:1100,y:650,speed:1.45,color:"#f59e0b",energy:40,money:700,resources:{wood:50,stone:35,coal:15,copper:20,iron:15,silver:3,gold:4,silicon:10,crystal:1},pickaxeLevel:1,buildings:1,efficiency:1.05,fame:25,isPlayer:false,targetX:1100,targetY:650,moveTimer:0,walkFrame:0,aggressive:0.28},
+  {id:2,name:"VerdeMax",gender:"female",x:700,y:900,speed:1.35,color:"#ef4444",energy:30,money:650,resources:{wood:45,stone:30,coal:12,copper:18,iron:12,silver:2,gold:3,silicon:8,crystal:0},pickaxeLevel:1,buildings:0,efficiency:1.02,fame:18,isPlayer:false,targetX:700,targetY:900,moveTimer:0,walkFrame:0,aggressive:0.25},
+  {id:3,name:"SolarTech",gender:"other",x:1400,y:800,speed:1.4,color:"#8b5cf6",energy:55,money:850,resources:{wood:55,stone:40,coal:18,copper:25,iron:18,silver:5,gold:6,silicon:14,crystal:2},pickaxeLevel:1,buildings:2,efficiency:1.08,fame:32,isPlayer:false,targetX:1400,targetY:800,moveTimer:0,walkFrame:0,aggressive:0.32},
+  {id:4,name:"GreenGiant",gender:"male",x:400,y:500,speed:1.5,color:"#2e7d32",energy:90,money:1600,resources:{wood:80,stone:60,coal:30,copper:40,iron:30,silver:8,gold:10,silicon:25,crystal:4},pickaxeLevel:2,buildings:4,efficiency:1.18,fame:70,isPlayer:false,targetX:400,targetY:500,moveTimer:0,walkFrame:0,aggressive:0.48,elite:true},
+  {id:5,name:"WindEmpire",gender:"female",x:1600,y:400,speed:1.48,color:"#0288d1",energy:110,money:1800,resources:{wood:75,stone:55,coal:28,copper:45,iron:35,silver:10,gold:12,silicon:30,crystal:5},pickaxeLevel:2,buildings:5,efficiency:1.22,fame:85,isPlayer:false,targetX:1600,targetY:400,moveTimer:0,walkFrame:0,aggressive:0.52,elite:true},
+  {id:6,name:"HydroLord",gender:"male",x:500,y:1100,speed:1.42,color:"#00695c",energy:100,money:1700,resources:{wood:70,stone:70,coal:25,copper:35,iron:40,silver:7,gold:9,silicon:22,crystal:3},pickaxeLevel:2,buildings:4,efficiency:1.15,fame:78,isPlayer:false,targetX:500,targetY:1100,moveTimer:0,walkFrame:0,aggressive:0.45,elite:true},
+  {id:7,name:"EcoTitan",gender:"other",x:1800,y:1100,speed:1.55,color:"#c62828",energy:140,money:2200,resources:{wood:100,stone:80,coal:40,copper:55,iron:45,silver:15,gold:18,silicon:38,crystal:8},pickaxeLevel:2,buildings:6,efficiency:1.28,fame:110,isPlayer:false,targetX:1800,targetY:1100,moveTimer:0,walkFrame:0,aggressive:0.58,elite:true},
+  {id:8,name:"SolarKing",gender:"male",x:300,y:800,speed:1.4,color:"#f9a825",energy:70,money:1300,resources:{wood:60,stone:50,coal:22,copper:35,iron:25,silver:6,gold:8,silicon:30,crystal:2},pickaxeLevel:1,buildings:3,efficiency:1.12,fame:55,isPlayer:false,targetX:300,targetY:800,moveTimer:0,walkFrame:0,aggressive:0.4,elite:true},
+  {id:9,name:"CleanPower",gender:"female",x:1200,y:300,speed:1.35,color:"#7b1fa2",energy:45,money:950,resources:{wood:55,stone:40,coal:18,copper:28,iron:20,silver:4,gold:6,silicon:16,crystal:1},pickaxeLevel:1,buildings:2,efficiency:1.08,fame:38,isPlayer:false,targetX:1200,targetY:300,moveTimer:0,walkFrame:0,aggressive:0.35},
+  {id:10,name:"BioEnergy",gender:"male",x:800,y:1200,speed:1.38,color:"#558b2f",energy:35,money:800,resources:{wood:60,stone:40,coal:20,copper:22,iron:18,silver:3,gold:5,silicon:14,crystal:1},pickaxeLevel:1,buildings:1,efficiency:1.05,fame:28,isPlayer:false,targetX:800,targetY:1200,moveTimer:0,walkFrame:0,aggressive:0.3},
+  {id:11,name:"VoltCorp",gender:"other",x:1500,y:600,speed:1.42,color:"#1565c0",energy:60,money:1100,resources:{wood:65,stone:55,coal:25,copper:38,iron:28,silver:7,gold:9,silicon:25,crystal:3},pickaxeLevel:1,buildings:3,efficiency:1.1,fame:48,isPlayer:false,targetX:1500,targetY:600,moveTimer:0,walkFrame:0,aggressive:0.38},
+  {id:12,name:"TerraNova",gender:"female",x:600,y:400,speed:1.3,color:"#6a1b9a",energy:25,money:700,resources:{wood:50,stone:35,coal:15,copper:20,iron:15,silver:2,gold:4,silicon:12,crystal:0},pickaxeLevel:1,buildings:1,efficiency:1.03,fame:20,isPlayer:false,targetX:600,targetY:400,moveTimer:0,walkFrame:0,aggressive:0.28},
+  {id:13,name:"AetherInc",gender:"male",x:1700,y:900,speed:1.48,color:"#d84315",energy:85,money:1500,resources:{wood:70,stone:60,coal:30,copper:42,iron:32,silver:9,gold:12,silicon:28,crystal:4},pickaxeLevel:2,buildings:4,efficiency:1.15,fame:65,isPlayer:false,targetX:1700,targetY:900,moveTimer:0,walkFrame:0,aggressive:0.45,elite:true}
+];
+
+const players=[player,...npcs];
+const keys={w:false,a:false,s:false,d:false};
+let cameraX=0,cameraY=0;
+const CAVE_ENTRANCE={x:48,y:4};
+
+const ACHIEVEMENTS=[
+  {id:"first_build",name:"Primeira Construção",desc:"Construa sua primeira usina",icon:"🏗️",unlocked:false},
+  {id:"ten_mw",name:"10 MW",desc:"Produza 10 MW de energia",icon:"⚡",unlocked:false},
+  {id:"car",name:"Mobilidade Elétrica",desc:"Crie um carro elétrico",icon:"🚗",unlocked:false},
+  {id:"cave",name:"Explorador",desc:"Entre na caverna",icon:"⛏️",unlocked:false},
+  {id:"rank5",name:"Top 5",desc:"Fique entre os 5 primeiros",icon:"🏅",unlocked:false},
+  {id:"rank1",name:"Líder Mundial",desc:"Chegue ao 1º lugar",icon:"👑",unlocked:false},
+  {id:"twelve",name:"Império Verde",desc:"Construa 12 usinas renováveis",icon:"🌍",unlocked:false},
+  {id:"research",name:"Cientista",desc:"Construa 3 centros de pesquisa",icon:"🔬",unlocked:false}
+];
+
+function selectGender(el){
+  document.querySelectorAll('.gender-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedGender=el.dataset.gender;
+}
+
+function startGame(){
+  player.name=(document.getElementById('playerNameInput').value.trim()||"EcoHero").substring(0,14);
+  player.gender=selectedGender;
+  document.getElementById('start-screen').style.display='none';
+  gameStarted=true;
+  initMap();
+  initCave();
+  spawnBatteries();
+  buildBuildingButtons();
+  updateResourcesUI();
+  updateUI();
+  log(`Bem-vindo, ${player.name}! Construa o maior império renovável.`);
+  log("Objetivo: 1º lugar com 250+ fama OU 12 usinas renováveis.");
+  log("Dica: Colete baterias no lado esquerdo do mapa.");
+  log("Pesquisa aumenta sua eficiência de produção!");
+  gameLoop();
+}
+
+function initMap(){
+  for(let y=0;y<ROWS;y++){
+    map[y]=[];
+    for(let x=0;x<COLS;x++){
+      let type="grass";
+      if((x>18&&x<22&&y>8&&y<28)||(x>32&&x<36&&y>10&&y<24)) type="water";
+      if((x>46&&y<8)||(x<4&&y>32)||(x>44&&y>32)) type="mountain";
+      if((y===16&&x>6&&x<48)||(x===26&&y>8&&y<28)||(y===22&&x>20&&x<40)){
+        if(type==="grass") type="path";
+      }
+      if(x===CAVE_ENTRANCE.x&&y===CAVE_ENTRANCE.y) type="cave_entrance";
+      if(y>=14&&y<=17&&x>=24&&x<=30) type="bridge";
+      map[y][x]={type,building:null,owner:null};
+    }
+  }
+  for(let x=0;x<COLS;x++){
+    decorations.push({x:x*TILE+24,y:20,type:"tree",size:1.15,variant:x%4});
+    decorations.push({x:x*TILE+10,y:ROWS*TILE-30,type:"tree",size:1.08,variant:(x+2)%4});
+  }
+  const villageDecos=[
+    {x:8,y:6,type:"tree",size:1.25},{x:12,y:5,type:"tree",size:1.05},{x:15,y:7,type:"deadtree"},
+    {x:20,y:5,type:"tree",size:1.15},{x:28,y:6,type:"tree",size:1.0},{x:35,y:5,type:"tree",size:1.2},
+    {x:40,y:7,type:"tree",size:1.05},{x:45,y:6,type:"tree",size:1.15},
+    {x:10,y:12,type:"stump"},{x:14,y:14,type:"stump"},{x:22,y:11,type:"deadtree"},
+    {x:30,y:12,type:"tree",size:1.0},{x:38,y:13,type:"tree",size:1.1},
+    {x:7,y:18,type:"bush"},{x:9,y:20,type:"bush"},{x:11,y:19,type:"bush"},
+    {x:42,y:18,type:"bush"},{x:44,y:20,type:"flower"},{x:46,y:19,type:"pot"},
+    {x:6,y:25,type:"grave"},{x:8,y:25,type:"grave"},{x:10,y:25,type:"grave"},
+    {x:12,y:26,type:"grave"},{x:14,y:25,type:"stump"},
+    {x:36,y:24,type:"pot"},{x:38,y:25,type:"flower"},{x:40,y:24,type:"barrel"},
+    {x:18,y:28,type:"tree",size:0.95},{x:25,y:27,type:"tree",size:1.05},{x:32,y:28,type:"tree",size:1.0},
+    {x:48,y:22,type:"sign"},{x:5,y:30,type:"bush"},{x:15,y:32,type:"tree",size:1.05}
+  ];
+  villageDecos.forEach(d=>decorations.push({
+    x:d.x*TILE+Math.random()*12,
+    y:d.y*TILE+Math.random()*10,
+    type:d.type,size:d.size||1,variant:Math.floor(Math.random()*4)
+  }));
+}
+
+function initCave(){
+  const CAV_COLS=30,CAV_ROWS=22;
+  for(let y=0;y<CAV_ROWS;y++){
+    caveMap[y]=[];
+    for(let x=0;x<CAV_COLS;x++) caveMap[y][x]={type:"cave_floor",ore:null};
+  }
+  const oreTypes=Object.keys(ORES);
+  for(let i=0;i<115;i++){
+    const x=1+Math.floor(Math.random()*(CAV_COLS-2));
+    const y=1+Math.floor(Math.random()*(CAV_ROWS-2));
+    if(!caveMap[y][x].ore){
+      const type=oreTypes[Math.floor(Math.random()*oreTypes.length)];
+      const finalType=Math.random()<.38?(Math.random()<.55?"stone":"coal"):type;
+      caveMap[y][x].ore=finalType;
+    }
+  }
+  for(let i=0;i<16;i++){
+    torches.push({
+      x:40+Math.random()*((CAV_COLS-2)*TILE),
+      y:40+Math.random()*((CAV_ROWS-2)*TILE)
+    });
+  }
+}
+
+function spawnBatteries(){
+  for(let y=3;y<ROWS-3;y++){
+    for(let x=1;x<=7;x++){
+      if((map[y][x].type==="grass"||map[y][x].type==="path")&&Math.random()<0.5){
+        groundItems.push({
+          x:x*TILE+TILE/2+(Math.random()*10-5),
+          y:y*TILE+TILE/2+(Math.random()*10-5),
+          type:"battery",infinite:true
+        });
+      }
+    }
+  }
+  for(let i=0;i<9;i++){
+    let x,y,ok=false,tries=0;
+    while(!ok&&tries<35){
+      x=10+Math.floor(Math.random()*(COLS-14));
+      y=Math.floor(Math.random()*ROWS);
+      if(map[y][x].type==="grass"||map[y][x].type==="path") ok=true;
+      tries++;
+    }
+    if(ok) groundItems.push({x:x*TILE+TILE/2,y:y*TILE+TILE/2,type:"battery",infinite:false,collected:false});
+  }
+}
+
+function selectTool(tool){
+  currentTool=tool;
+  document.getElementById("tool-hand").classList.toggle("active",tool==="hand");
+  document.getElementById("tool-pickaxe").classList.toggle("active",tool==="pickaxe");
+  showMessage(tool==="pickaxe"?"⛏️ Picareta equipada":"✋ Mão equipada");
+}
+
+const canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d");
+
+// ========== FUNÇÕES DE DESENHO (mantidas do código anterior) ==========
+function drawPixelTree(dx,dy,size,variant){
+  ctx.fillStyle="rgba(0,0,0,0.22)";
+  ctx.beginPath();ctx.ellipse(dx,dy+14*size,18*size,7*size,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#5d4037";
+  ctx.fillRect(dx-5*size,dy-2,10*size,20*size);
+  ctx.fillStyle="#4e342e";
+  ctx.fillRect(dx-3*size,dy,6*size,18*size);
+  const greens=["#1b5e20","#2e7d32","#388e3c","#43a047"];
+  ctx.fillStyle=greens[variant%4];
+  ctx.beginPath();ctx.arc(dx,dy-12*size,18*size,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=greens[(variant+1)%4];
+  ctx.beginPath();ctx.arc(dx-10*size,dy-4*size,13*size,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(dx+10*size,dy-4*size,13*size,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#66bb6a";
+  ctx.beginPath();ctx.arc(dx,dy-18*size,11*size,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,0.12)";
+  ctx.beginPath();ctx.arc(dx-4*size,dy-16*size,6*size,0,Math.PI*2);ctx.fill();
+}
+function drawDeadTree(dx,dy){
+  ctx.fillStyle="rgba(0,0,0,0.2)";
+  ctx.beginPath();ctx.ellipse(dx,dy+10,12,5,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#5d4037";ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(dx,dy+12);ctx.lineTo(dx,dy-22);ctx.stroke();
+  ctx.lineWidth=3.5;
+  ctx.beginPath();ctx.moveTo(dx,dy-8);ctx.lineTo(dx-14,dy-22);ctx.moveTo(dx,dy-2);ctx.lineTo(dx+16,dy-18);ctx.stroke();
+  ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(dx-7,dy-16);ctx.lineTo(dx-18,dy-12);ctx.stroke();
+}
+function drawStump(dx,dy){
+  ctx.fillStyle="rgba(0,0,0,0.2)";
+  ctx.beginPath();ctx.ellipse(dx,dy+6,14,5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#5d4037";ctx.fillRect(dx-10,dy-2,20,12);
+  ctx.fillStyle="#8d6e63";
+  ctx.beginPath();ctx.ellipse(dx,dy-2,12,6,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#6d4c41";
+  ctx.beginPath();ctx.ellipse(dx,dy-2,8,4,0,0,Math.PI*2);ctx.fill();
+}
+function drawBush(dx,dy){
+  ctx.fillStyle="rgba(0,0,0,0.18)";
+  ctx.beginPath();ctx.ellipse(dx,dy+6,14,5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#1b5e20";
+  ctx.beginPath();ctx.arc(dx,dy,12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#2e7d32";
+  ctx.beginPath();ctx.arc(dx-7,dy+3,9,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(dx+7,dy+3,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#43a047";
+  ctx.beginPath();ctx.arc(dx,dy-4,7,0,Math.PI*2);ctx.fill();
+}
+function drawGrave(dx,dy){
+  ctx.fillStyle="rgba(0,0,0,0.2)";
+  ctx.beginPath();ctx.ellipse(dx,dy+6,12,4,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#9e9e9e";
+  ctx.fillRect(dx-6,dy-18,12,22);
+  ctx.fillStyle="#757575";
+  ctx.fillRect(dx-8,dy-20,16,5);
+  ctx.fillStyle="#616161";
+  ctx.fillRect(dx-4,dy-12,8,3);
+}
+function drawPot(dx,dy){
+  ctx.fillStyle="rgba(0,0,0,0.18)";
+  ctx.beginPath();ctx.ellipse(dx,dy+8,10,4,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#6d4c41";ctx.fillRect(dx-8,dy-4,16,14);
+  ctx.fillStyle="#8d6e63";ctx.fillRect(dx-7,dy-2,14,10);
+  ctx.fillStyle="#5d4037";ctx.fillRect(dx-9,dy-6,18,5);
+  ctx.fillStyle="#2e7d32";
+  ctx.beginPath();ctx.arc(dx,dy-10,7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#66bb6a";
+  ctx.beginPath();ctx.arc(dx-2,dy-12,4,0,Math.PI*2);ctx.fill();
+}
+function drawFlower(dx,dy){
+  ctx.fillStyle="#2e7d32";ctx.fillRect(dx-1.5,dy,3,10);
+  ctx.fillStyle="#e91e63";
+  for(let i=0;i<5;i++){
+    const a=i*Math.PI*2/5;
+    ctx.beginPath();ctx.arc(dx+Math.cos(a)*5,dy-5+Math.sin(a)*5,3.5,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle="#ffeb3b";
+  ctx.beginPath();ctx.arc(dx,dy-5,3,0,Math.PI*2);ctx.fill();
+}
+function drawBarrel(dx,dy){
+  ctx.fillStyle="rgba(0,0,0,0.2)";
+  ctx.beginPath();ctx.ellipse(dx,dy+10,12,4,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#5d4037";ctx.fillRect(dx-9,dy-8,18,20);
+  ctx.fillStyle="#6d4c41";ctx.fillRect(dx-8,dy-6,16,16);
+  ctx.strokeStyle="#4e342e";ctx.lineWidth=2;
+  ctx.strokeRect(dx-9,dy-8,18,20);
+  ctx.beginPath();ctx.moveTo(dx-9,dy);ctx.lineTo(dx+9,dy);ctx.stroke();
+}
+function drawSign(dx,dy){
+  ctx.fillStyle="rgba(0,0,0,0.18)";
+  ctx.beginPath();ctx.ellipse(dx,dy+12,10,4,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#6d4c41";ctx.fillRect(dx-3,dy,6,18);
+  ctx.fillStyle="#a1887f";ctx.fillRect(dx-14,dy-16,28,16);
+  ctx.fillStyle="#8d6e63";ctx.fillRect(dx-12,dy-14,24,12);
+  ctx.fillStyle="#5d4037";
+  ctx.font="bold 9px Nunito";ctx.textAlign="center";
+  ctx.fillText("→",dx,dy-5);
+}
+function drawCharacter(char,isPlayerChar=false){
+  if(inCar&&isPlayerChar) return;
+  const sx=char.x-cameraX,sy=char.y-cameraY;
+  if(sx<-60||sx>CANVAS_W+60||sy<-60||sy>CANVAS_H+60) return;
+  const bob=Math.sin(char.walkFrame*.32)*2.2;
+  const legSwing=Math.sin(char.walkFrame*.4)*4.5;
+  const armSwing=Math.sin(char.walkFrame*.4)*3;
+  ctx.fillStyle="rgba(0,0,0,0.28)";
+  ctx.beginPath();ctx.ellipse(sx,sy+22,14,5.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#3e2723";
+  ctx.fillRect(sx-8,sy+9+bob,6,13+legSwing);
+  ctx.fillRect(sx+2,sy+9+bob,6,13-legSwing);
+  ctx.fillStyle=char.color;
+  ctx.fillRect(sx-10,sy-5+bob,20,18);
+  ctx.fillStyle="rgba(0,0,0,0.15)";
+  ctx.fillRect(sx-10,sy+8+bob,20,5);
+  ctx.fillStyle=char.color;
+  ctx.fillRect(sx-14,sy-2+bob+armSwing,5,12);
+  ctx.fillRect(sx+9,sy-2+bob-armSwing,5,12);
+  ctx.fillStyle="#ffcc80";
+  ctx.beginPath();ctx.arc(sx,sy-15+bob,10,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(sx-9,sy-15+bob,3,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(sx+9,sy-15+bob,3,0,Math.PI*2);ctx.fill();
+  if(char.gender==="female"){
+    ctx.fillStyle="#4e342e";
+    ctx.beginPath();ctx.arc(sx,sy-17+bob,11,Math.PI,0);ctx.fill();
+    ctx.fillRect(sx+7,sy-15+bob,5,14);
+    ctx.fillRect(sx-12,sy-15+bob,5,10);
+  } else if(char.gender==="male"){
+    ctx.fillStyle="#3e2723";
+    ctx.fillRect(sx-10,sy-24+bob,20,8);
+    ctx.fillStyle="#4e342e";
+    ctx.fillRect(sx-8,sy-22+bob,16,5);
+  } else {
+    ctx.fillStyle="#7e57c2";
+    ctx.beginPath();ctx.arc(sx,sy-19+bob,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#9575cd";
+    ctx.beginPath();ctx.arc(sx,sy-21+bob,5,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle="#1a1a1a";
+  ctx.fillRect(sx-5,sy-17+bob,3,3);
+  ctx.fillRect(sx+2,sy-17+bob,3,3);
+  ctx.fillStyle="#fff";
+  ctx.fillRect(sx-4,sy-18+bob,1.5,1.5);
+  ctx.fillRect(sx+3,sy-18+bob,1.5,1.5);
+  ctx.font="bold 11px Nunito";ctx.textAlign="center";
+  ctx.fillStyle="rgba(0,0,0,0.7)";
+  ctx.fillRect(sx-38,sy-44+bob,76,17);
+  ctx.fillStyle=isPlayerChar?"#a5d6a7":(char.elite?"#ef9a9a":"#ffe082");
+  ctx.fillText(char.name,sx,sy-31+bob);
+}
+function drawCar(car){
+  const sx=car.x-cameraX,sy=car.y-cameraY;
+  if(sx<-70||sx>CANVAS_W+70||sy<-70||sy>CANVAS_H+70) return;
+  ctx.fillStyle="rgba(0,0,0,0.32)";
+  ctx.beginPath();ctx.ellipse(sx,sy+18,30,9,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#1b5e20";
+  ctx.fillRect(sx-28,sy-8,56,22);
+  ctx.fillStyle="#2e7d32";
+  ctx.fillRect(sx-26,sy-6,52,18);
+  ctx.fillStyle="#1b5e20";
+  ctx.fillRect(sx-18,sy-16,36,12);
+  ctx.fillStyle="#43a047";
+  ctx.fillRect(sx-16,sy-14,32,9);
+  ctx.fillStyle="#81d4fa";
+  ctx.fillRect(sx-14,sy-13,12,8);
+  ctx.fillRect(sx+2,sy-13,12,8);
+  ctx.fillStyle="rgba(255,255,255,0.3)";
+  ctx.fillRect(sx-13,sy-12,5,3);
+  ctx.fillStyle="#212121";
+  ctx.beginPath();ctx.arc(sx-16,sy+14,7,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(sx+16,sy+14,7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#424242";
+  ctx.beginPath();ctx.arc(sx-16,sy+14,4,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(sx+16,sy+14,4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ffeb3b";
+  ctx.fillRect(sx-27,sy-2,4,5);
+  ctx.fillRect(sx+23,sy-2,4,5);
+  if(car.occupied){
+    ctx.fillStyle="#ffeb3b";
+    ctx.font="bold 11px Nunito";ctx.textAlign="center";
+    ctx.fillText("DIRIGINDO",sx,sy-24);
+  }
+}
+function drawBuilding(tile,px,py){
+  const b=BUILDINGS[tile.building];
+  const producing = b.production > 0 && !(tile.building==="solar" && !isDay);
+  ctx.fillStyle="rgba(0,0,0,0.25)";
+  ctx.beginPath();ctx.ellipse(px+24,py+42,22,8,0,0,Math.PI*2);ctx.fill();
+  if(tile.building==="house"){
+    ctx.fillStyle="#b71c1c";
+    ctx.beginPath();ctx.moveTo(px+2,py+18);ctx.lineTo(px+24,py+2);ctx.lineTo(px+46,py+18);ctx.fill();
+    ctx.fillStyle="#ef5350";
+    ctx.beginPath();ctx.moveTo(px+8,py+18);ctx.lineTo(px+24,py+6);ctx.lineTo(px+40,py+18);ctx.fill();
+    ctx.fillStyle="#d7ccc8";ctx.fillRect(px+6,py+18,36,26);
+    ctx.fillStyle="#bcaaa4";ctx.fillRect(px+6,py+18,36,4);
+    ctx.fillStyle="#5d4037";ctx.fillRect(px+18,py+28,12,16);
+    ctx.fillStyle="#8d6e63";ctx.fillRect(px+19,py+29,10,14);
+    const hasPower=getLocalEnergyForHouse()>0;
+    ctx.fillStyle=hasPower?"#ffeb3b":"#81d4fa";
+    ctx.fillRect(px+9,py+22,9,9);
+    ctx.fillRect(px+30,py+22,9,9);
+    ctx.strokeStyle="#5d4037";ctx.lineWidth=1.5;
+    ctx.strokeRect(px+9,py+22,9,9);ctx.strokeRect(px+30,py+22,9,9);
+  }
+  else if(tile.building==="solar"){
+    ctx.fillStyle="#37474f";ctx.fillRect(px+4,py+8,40,32);
+    ctx.fillStyle="#263238";ctx.fillRect(px+6,py+10,36,28);
+    for(let i=0;i<3;i++){
+      for(let j=0;j<2;j++){
+        ctx.fillStyle="#0d47a1";
+        ctx.fillRect(px+8+i*12,py+12+j*13,10,11);
+        ctx.fillStyle="#1565c0";
+        ctx.fillRect(px+9+i*12,py+13+j*13,8,9);
+        ctx.fillStyle="rgba(255,255,255,0.25)";
+        ctx.fillRect(px+9+i*12,py+13+j*13,4,3);
+      }
+    }
+    if(producing){
+      ctx.fillStyle="rgba(255,235,59,0.15)";
+      ctx.beginPath();ctx.arc(px+24,py+24,28,0,Math.PI*2);ctx.fill();
+    }
+  }
+  else if(tile.building==="wind"){
+    ctx.fillStyle="#546e7a";ctx.fillRect(px+20,py+12,8,30);
+    ctx.fillStyle="#78909c";ctx.fillRect(px+21,py+12,6,30);
+    ctx.fillStyle="#eceff1";
+    ctx.beginPath();ctx.arc(px+24,py+14,7,0,Math.PI*2);ctx.fill();
+    ctx.save();
+    ctx.translate(px+24,py+14);
+    ctx.rotate(tick*0.13);
+    ctx.strokeStyle="#cfd8dc";ctx.lineWidth=4;
+    ctx.lineCap="round";
+    for(let i=0;i<3;i++){
+      ctx.rotate(Math.PI*2/3);
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-22);ctx.stroke();
+    }
+    ctx.restore();
+    if(producing){
+      ctx.fillStyle="rgba(56,189,248,0.18)";
+      ctx.beginPath();ctx.arc(px+24,py+20,26,0,Math.PI*2);ctx.fill();
+    }
+  }
+  else if(tile.building==="hydro"){
+    ctx.fillStyle="#01579b";ctx.fillRect(px+3,py+10,42,32);
+    ctx.fillStyle="#0277bd";ctx.fillRect(px+5,py+12,38,28);
+    ctx.fillStyle="#0288d1";
+    ctx.fillRect(px+8,py+16,13,22);
+    ctx.fillRect(px+27,py+16,13,22);
+    ctx.fillStyle="#4fc3f7";
+    ctx.fillRect(px+10,py+18,9,8);
+    ctx.fillRect(px+29,py+18,9,8);
+    ctx.fillStyle="rgba(129,212,250,0.6)";
+    for(let i=0;i<4;i++){
+      const wy = py+28 + ((tick*2+i*7)%12);
+      ctx.fillRect(px+11+i*8,wy,3,6);
+    }
+  }
+  else if(tile.building==="battery"){
+    ctx.fillStyle="#4a148c";ctx.fillRect(px+8,py+6,32,36);
+    ctx.fillStyle="#6a1b9a";ctx.fillRect(px+10,py+8,28,32);
+    ctx.fillStyle="#ce93d8";
+    ctx.fillRect(px+13,py+12,22,7);
+    ctx.fillRect(px+13,py+24,22,7);
+    ctx.fillStyle="#e1bee7";
+    ctx.fillRect(px+15,py+14,8,3);
+    ctx.fillRect(px+15,py+26,8,3);
+  }
+  else if(tile.building==="research"){
+    ctx.fillStyle="#880e4f";ctx.fillRect(px+5,py+8,38,34);
+    ctx.fillStyle="#ad1457";ctx.fillRect(px+7,py+10,34,30);
+    ctx.fillStyle="#f48fb1";
+    ctx.beginPath();ctx.arc(px+24,py+24,10,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fce4ec";
+    ctx.beginPath();ctx.arc(px+24,py+22,6,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#f8bbd0";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(px+24,py+14);ctx.lineTo(px+24,py+4);ctx.stroke();
+    ctx.beginPath();ctx.arc(px+24,py+4,3,0,Math.PI*2);ctx.stroke();
+  }
+  else if(tile.building==="market"){
+    ctx.fillStyle="#e65100";ctx.fillRect(px+4,py+12,40,30);
+    ctx.fillStyle="#ef6c00";ctx.fillRect(px+6,py+14,36,26);
+    ctx.fillStyle="#ffb74d";ctx.fillRect(px+5,py+4,38,12);
+    ctx.fillStyle="#ffa726";
+    for(let i=0;i<5;i++) ctx.fillRect(px+7+i*7,py+4,5,12);
+    ctx.fillStyle="#5d4037";ctx.fillRect(px+17,py+26,14,16);
+  }
+  ctx.font="15px Arial";ctx.textAlign="center";
+  ctx.fillText(b.icon,px+TILE/2,py+14);
+}
+
+function getLocalEnergyForHouse(){
+  let total=0;
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+    const t=map[y][x];
+    if(t.owner===0&&t.building){
+      let prod=(BUILDINGS[t.building].production||0)*player.efficiency;
+      if(t.building==="solar"&&!isDay) prod=0;
+      if(weather==="rain"&&t.building==="solar") prod*=0.4;
+      if(weather==="windy"&&t.building==="wind") prod*=1.35;
+      total+=prod;
+    }
+  }
+  return total;
+}
+function countPlayerRenewables(){
+  let c=0;
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+    const t=map[y][x];
+    if(t.owner===0&&(t.building==="solar"||t.building==="wind"||t.building==="hydro")) c++;
+  }
+  return c;
+}
+function countResearch(){
+  let c=0;
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+    if(map[y][x].owner===0&&map[y][x].building==="research") c++;
+  }
+  return c;
+}
+function checkVictory(){
+  if(victoryShown) return;
+  const sorted=[...players].sort((a,b)=>b.fame-a.fame||b.energy-a.energy);
+  const rank=sorted.findIndex(p=>p.isPlayer)+1;
+  const renewables=countPlayerRenewables();
+  if((rank===1&&player.fame>=250)||renewables>=12){
+    victoryShown=true;
+    showMessage("🏆 VITÓRIA! Você construiu um Império Renovável!");
+    log("=== OBJETIVO CUMPRIDO === Você dominou o mercado de energia limpa!");
+    unlockAchievement("twelve");
+    if(rank===1) unlockAchievement("rank1");
+  }
+}
+function unlockAchievement(id){
+  const a=ACHIEVEMENTS.find(x=>x.id===id);
+  if(a&&!a.unlocked){
+    a.unlocked=true;
+    showMessage(`🏅 Conquista: ${a.name}`);
+    log(`Conquista desbloqueada: ${a.name}`);
+  }
+}
+function updateWeather(dt){
+  weatherTimer+=dt;
+  if(weatherTimer>45000){
+    weatherTimer=0;
+    const r=Math.random();
+    if(r<0.55) weather="sunny";
+    else if(r<0.8) weather="cloudy";
+    else if(r<0.92) weather="rain";
+    else weather="windy";
+    const texts={sunny:"☀️ Ensolarado",cloudy:"⛅ Nublado",rain:"🌧️ Chuva",windy:"💨 Ventania"};
+    document.getElementById("weatherInfo").textContent=texts[weather];
+    if(weather==="rain") log("Chuva começou — painéis solares produzem menos");
+    if(weather==="windy") log("Ventania — turbinas eólicas em alta performance!");
+  }
+}
+
+function draw(){
+  if(isInCave){drawCave();return;}
+  const targetCamX=player.x-CANVAS_W/2;
+  const targetCamY=player.y-CANVAS_H/2;
+  cameraX+=(targetCamX-cameraX)*0.11;
+  cameraY+=(targetCamY-cameraY)*0.11;
+  cameraX=Math.max(0,Math.min(cameraX,COLS*TILE-CANVAS_W));
+  cameraY=Math.max(0,Math.min(cameraY,ROWS*TILE-CANVAS_H));
+  ctx.clearRect(0,0,CANVAS_W,CANVAS_H);
+  const startCol=Math.max(0,Math.floor(cameraX/TILE));
+  const endCol=Math.min(COLS,startCol+Math.ceil(CANVAS_W/TILE)+2);
+  const startRow=Math.max(0,Math.floor(cameraY/TILE));
+  const endRow=Math.min(ROWS,startRow+Math.ceil(CANVAS_H/TILE)+2);
+  for(let y=startRow;y<endRow;y++){
+    for(let x=startCol;x<endCol;x++){
+      const tile=map[y][x],px=x*TILE-cameraX,py=y*TILE-cameraY;
+      if(tile.type==="water"){
+        const w=Math.sin(tick*.04+x*.25+y*.18)*12;
+        const base= isDay ? 30 : 15;
+        ctx.fillStyle=`rgb(${base+w*.3},${110+w},${180+w*.5})`;
+        ctx.fillRect(px,py,TILE+1,TILE+1);
+        ctx.strokeStyle="rgba(255,255,255,0.15)";
+        ctx.beginPath();
+        ctx.moveTo(px,py+20+Math.sin(tick*.05+x)*.4);
+        ctx.lineTo(px+TILE,py+24+Math.sin(tick*.05+x+1)*.4);
+        ctx.stroke();
+      }
+      else if(tile.type==="mountain"){
+        ctx.fillStyle="#4e342e";
+        ctx.fillRect(px,py,TILE+1,TILE+1);
+        ctx.fillStyle="#5d4037";
+        ctx.fillRect(px+4,py+4,TILE-8,TILE-8);
+      }
+      else if(tile.type==="path"){
+        ctx.fillStyle="#a1887f";
+        ctx.fillRect(px,py,TILE+1,TILE+1);
+        ctx.fillStyle="#bcaaa4";
+        if((x+y)%3===0) ctx.fillRect(px+8,py+8,6,6);
+      }
+      else if(tile.type==="bridge"){
+        ctx.fillStyle="#9e9e9e";
+        ctx.fillRect(px,py,TILE+1,TILE+1);
+        ctx.fillStyle="#bdbdbd";
+        ctx.fillRect(px+3,py+3,TILE-6,TILE-6);
+        ctx.strokeStyle="#757575";ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(px+4,py+TILE/2);ctx.lineTo(px+TILE-4,py+TILE/2);ctx.stroke();
+      }
+      else if(tile.type==="cave_entrance"){
+        ctx.fillStyle="#3e2723";
+        ctx.fillRect(px,py,TILE+1,TILE+1);
+        ctx.fillStyle="#1a1a1a";
+        ctx.beginPath();ctx.arc(px+24,py+30,16,Math.PI,0);ctx.fill();
+        ctx.fillStyle="#ffeb3b";
+        ctx.font="bold 10px Nunito";ctx.textAlign="center";
+        ctx.fillText("CAVERNA",px+24,py+12);
+      }
+      else {
+        const s=((x*7+y*13)%7)-3;
+        if(isDay){
+          if(weather==="rain") ctx.fillStyle=`rgb(${45+s},${95+s},${45+s})`;
+          else if(weather==="cloudy") ctx.fillStyle=`rgb(${58+s},${115+s},${52+s})`;
+          else ctx.fillStyle=`rgb(${68+s},${138+s},${58+s})`;
+        } else {
+          ctx.fillStyle=`rgb(${22+s},${48+s},${22+s})`;
+        }
+        ctx.fillRect(px,py,TILE+1,TILE+1);
+      }
+      if(tile.building) drawBuilding(tile,px,py);
+    }
+  }
+  decorations.forEach(d=>{
+    const dx=d.x-cameraX,dy=d.y-cameraY;
+    if(dx<-60||dx>CANVAS_W+60||dy<-60||dy>CANVAS_H+60) return;
+    if(d.type==="tree") drawPixelTree(dx,dy,d.size||1,d.variant||0);
+    else if(d.type==="deadtree") drawDeadTree(dx,dy);
+    else if(d.type==="stump") drawStump(dx,dy);
+    else if(d.type==="bush") drawBush(dx,dy);
+    else if(d.type==="grave") drawGrave(dx,dy);
+    else if(d.type==="pot") drawPot(dx,dy);
+    else if(d.type==="flower") drawFlower(dx,dy);
+    else if(d.type==="barrel") drawBarrel(dx,dy);
+    else if(d.type==="sign") drawSign(dx,dy);
+  });
+  groundItems.forEach(it=>{
+    if(!it.infinite&&it.collected) return;
+    const dx=it.x-cameraX,dy=it.y-cameraY;
+    if(dx<-35||dx>CANVAS_W+35||dy<-35||dy>CANVAS_H+35) return;
+    ctx.fillStyle="rgba(126,87,194,0.25)";
+    ctx.beginPath();ctx.arc(dx,dy,18,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#6a1b9a";
+    ctx.fillRect(dx-8,dy-12,16,22);
+    ctx.fillStyle="#9c27b0";
+    ctx.fillRect(dx-6,dy-10,12,18);
+    ctx.fillStyle="#e1bee7";
+    ctx.fillRect(dx-4,dy-7,8,4);
+    ctx.fillRect(dx-4,dy+2,8,4);
+    ctx.fillStyle="#ffeb3b";
+    ctx.font="9px Nunito";ctx.textAlign="center";
+    ctx.fillText("E",dx,dy-16);
+  });
+  if(weather==="rain"&&!isInCave){
+    ctx.strokeStyle="rgba(180,210,255,0.45)";
+    ctx.lineWidth=1.5;
+    for(let i=0;i<55;i++){
+      const rx=(Math.random()*CANVAS_W + tick*4)%CANVAS_W;
+      const ry=(Math.random()*CANVAS_H + tick*9)%CANVAS_H;
+      ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-3,ry+10);ctx.stroke();
+    }
+  }
+  if(weather==="windy"&&!isInCave){
+    ctx.fillStyle="rgba(76,175,80,0.5)";
+    for(let i=0;i<12;i++){
+      const lx=(Math.random()*CANVAS_W + tick*6)%CANVAS_W;
+      const ly=(Math.random()*CANVAS_H + Math.sin(tick*.1+i)*20)%CANVAS_H;
+      ctx.beginPath();ctx.ellipse(lx,ly,5,2,tick*.05,0,Math.PI*2);ctx.fill();
+    }
+  }
+  cars.forEach(drawCar);
+  npcs.forEach(n=>drawCharacter(n));
+  drawCharacter(player,true);
+  if(!isDay){
+    ctx.fillStyle="rgba(10,20,40,0.42)";
+    ctx.fillRect(0,0,CANVAS_W,CANVAS_H);
+  }
+}
+function drawCave(){
+  cameraX=player.x-CANVAS_W/2;
+  cameraY=player.y-CANVAS_H/2;
+  const CAV_COLS=30,CAV_ROWS=22;
+  cameraX=Math.max(0,Math.min(cameraX,CAV_COLS*TILE-CANVAS_W));
+  cameraY=Math.max(0,Math.min(cameraY,CAV_ROWS*TILE-CANVAS_H));
+  ctx.fillStyle="#12100e";
+  ctx.fillRect(0,0,CANVAS_W,CANVAS_H);
+  for(let y=0;y<CAV_ROWS;y++){
+    for(let x=0;x<CAV_COLS;x++){
+      const px=x*TILE-cameraX,py=y*TILE-cameraY;
+      if(px<-TILE||px>CANVAS_W||py<-TILE||py>CANVAS_H) continue;
+      ctx.fillStyle="#1e1b18";
+      ctx.fillRect(px,py,TILE+1,TILE+1);
+      ctx.fillStyle="#292524";
+      if((x+y)%2===0) ctx.fillRect(px+2,py+2,TILE-4,TILE-4);
+      const cell=caveMap[y][x];
+      if(cell.ore){
+        const ore=ORES[cell.ore];
+        ctx.fillStyle=ore.color;
+        ctx.beginPath();
+        ctx.moveTo(px+10,py+20);
+        ctx.lineTo(px+24,py+6);
+        ctx.lineTo(px+38,py+20);
+        ctx.lineTo(px+34,py+36);
+        ctx.lineTo(px+14,py+36);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle="rgba(255,255,255,0.2)";
+        ctx.beginPath();
+        ctx.moveTo(px+16,py+18);
+        ctx.lineTo(px+24,py+10);
+        ctx.lineTo(px+28,py+16);
+        ctx.fill();
+        ctx.fillStyle="#fff";
+        ctx.font="bold 9px Nunito";ctx.textAlign="center";
+        ctx.fillText(ore.name,px+24,py+46);
+      }
+    }
+  }
+  torches.forEach(t=>{
+    const dx=t.x-cameraX,dy=t.y-cameraY;
+    if(dx<-50||dx>CANVAS_W+50||dy<-50||dy>CANVAS_H+50) return;
+    const f=0.65+Math.sin(tick*.18+t.x)*.35;
+    const grd=ctx.createRadialGradient(dx,dy-6,2,dx,dy-6,45);
+    grd.addColorStop(0,`rgba(255,180,50,${0.35*f})`);
+    grd.addColorStop(0.4,`rgba(255,120,20,${0.15*f})`);
+    grd.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=grd;
+    ctx.beginPath();ctx.arc(dx,dy-6,48,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#5d4037";
+    ctx.fillRect(dx-3,dy,6,18);
+    ctx.fillStyle="#ff9800";
+    ctx.beginPath();ctx.arc(dx,dy-5,7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#ffeb3b";
+    ctx.beginPath();ctx.arc(dx,dy-7,4,0,Math.PI*2);ctx.fill();
+  });
+  ctx.fillStyle="#2e7d32";
+  ctx.fillRect(20-cameraX,20-cameraY,70,32);
+  ctx.fillStyle="#fff";
+  ctx.font="bold 12px Nunito";ctx.textAlign="center";
+  ctx.fillText("SAÍDA (E)",55-cameraX,42-cameraY);
+  drawCharacter(player,true);
+}
+
+function updatePlayer(){
+  let speed=inCar?7.4:player.speed;
+  let dx=0,dy=0;
+  if(keys.w) dy-=speed;
+  if(keys.s) dy+=speed;
+  if(keys.a) dx-=speed;
+  if(keys.d) dx+=speed;
+  if(dx||dy){
+    if(dx&&dy){dx*=.707;dy*=.707;}
+    player.targetX=player.targetY=null;
+  }
+  if(player.targetX!==null&&!inCar){
+    const tdx=player.targetX-player.x,tdy=player.targetY-player.y,dist=Math.hypot(tdx,tdy);
+    if(dist>5){dx=(tdx/dist)*speed;dy=(tdy/dist)*speed;}
+    else player.targetX=player.targetY=null;
+  }
+  if(dx||dy){
+    player.walkFrame++;
+    const nx=player.x+dx,ny=player.y+dy;
+    if(canWalk(nx,player.y)) player.x=nx;
+    if(canWalk(player.x,ny)) player.y=ny;
+    if(inCar&&cars[0]){cars[0].x=player.x;cars[0].y=player.y;}
+  }
+  if(isInCave){
+    player.x=Math.max(30,Math.min(player.x,30*TILE-30));
+    player.y=Math.max(30,Math.min(player.y,22*TILE-30));
+  } else {
+    player.x=Math.max(30,Math.min(player.x,COLS*TILE-30));
+    player.y=Math.max(30,Math.min(player.y,ROWS*TILE-30));
+  }
+}
+function canWalk(x,y){
+  const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);
+  if(isInCave){
+    if(tx<0||tx>=30||ty<0||ty>=22) return false;
+    return true;
+  }
+  if(tx<0||tx>=COLS||ty<0||ty>=ROWS) return false;
+  const t=map[ty][tx].type;
+  return t!=="mountain"&&t!=="water";
+}
+function interact(){
+  if(isInHouse) return;
+  if(isInCave){
+    if(player.x<100&&player.y<90){
+      isInCave=false;
+      player.x=CAVE_ENTRANCE.x*TILE-40;
+      player.y=CAVE_ENTRANCE.y*TILE+60;
+      document.getElementById("locationInfo").textContent="Vilarejo • E = interagir | Clique = mover";
+      showMessage("Você saiu da caverna");
+      return;
+    }
+    if(currentTool==="pickaxe"){
+      const tx=Math.floor(player.x/TILE),ty=Math.floor(player.y/TILE);
+      mineOre(tx,ty);
+    }
+    return;
+  }
+  const tx=Math.floor(player.x/TILE),ty=Math.floor(player.y/TILE);
+  if(map[ty]&&map[ty][tx]&&map[ty][tx].type==="cave_entrance"){
+    isInCave=true;
+    player.x=80;player.y=80;
+    document.getElementById("locationInfo").textContent="⛏️ Caverna • E = minerar/sair";
+    showMessage("Você entrou na caverna!");
+    unlockAchievement("cave");
+    return;
+  }
+  const tile=map[ty]&&map[ty][tx];
+  if(tile&&tile.building==="house"&&tile.owner===0){
+    isInHouse=true;
+    document.getElementById("houseModal").classList.add("show");
+    drawHouseInterior();
+    document.getElementById("houseEnergyText").textContent=`Energia local: ${Math.floor(getLocalEnergyForHouse())} MW`;
+    showMessage("Você entrou na sua casa");
+    return;
+  }
+  for(const it of groundItems){
+    if(!it.infinite&&it.collected) continue;
+    if(Math.hypot(it.x-player.x,it.y-player.y)<36){
+      if(!it.infinite) it.collected=true;
+      player.batteries++;
+      player.fame+=0.4;
+      showMessage(`+1 Bateria (${player.batteries}/50 carro | 60 turbina)`);
+      log(`Coletou bateria! Total: ${player.batteries}`);
+      updateUI();
+      buildBuildingButtons();
+      return;
+    }
+  }
+  if(cars.length){
+    const car=cars[0];
+    if(Math.hypot(car.x-player.x,car.y-player.y)<50){
+      inCar=!inCar;
+      car.occupied=inCar;
+      if(inCar){
+        player.x=car.x;player.y=car.y;
+        showMessage("Entrou no carro! WASD para dirigir");
+      } else {
+        showMessage("Saiu do carro");
+        player.x=car.x+40;player.y=car.y;
+      }
+      return;
+    }
+  }
+}
+function mineOre(tx,ty){
+  if(!isInCave||currentTool!=="pickaxe") return;
+  const cell=caveMap[ty]&&caveMap[ty][tx];
+  if(!cell||!cell.ore) return;
+  const ore=ORES[cell.ore];
+  if(player.pickaxeLevel<ore.minPick){
+    showMessage(`Picareta fraca demais para ${ore.name}!`);
+    return;
+  }
+  const amount=1+Math.floor(Math.random()*2);
+  player.resources[cell.ore]=(player.resources[cell.ore]||0)+amount;
+  player.fame+=0.5;
+  showMessage(`+${amount} ${ore.name}`);
+  cell.ore=null;
+  if(Math.random()<0.08&&player.pickaxeLevel<4){
+    player.pickaxeLevel++;
+    showMessage(`⛏️ Picareta melhorada! Nível ${player.pickaxeLevel}`);
+    log(`Picareta agora está no nível ${player.pickaxeLevel}`);
+  }
+  updateResourcesUI();
+  updateUI();
+}
+function exitHouse(){
+  isInHouse=false;
+  document.getElementById("houseModal").classList.remove("show");
+}
+function drawHouseInterior(){
+  const h=document.getElementById("houseCanvas").getContext("2d");
+  h.fillStyle="#5d4037";h.fillRect(0,0,540,360);
+  h.fillStyle="#6d4c41";h.fillRect(0,240,540,120);
+  h.fillStyle="#a1887f";h.fillRect(0,0,540,240);
+  h.fillStyle="#8d6e63";h.fillRect(0,0,540,20);
+  const power=getLocalEnergyForHouse();
+  h.fillStyle=power>0?"#ffeb3b":"#81d4fa";
+  h.fillRect(40,50,80,55);
+  h.strokeStyle="#5d4037";h.lineWidth=4;h.strokeRect(40,50,80,55);
+  h.strokeStyle="#5d4037";h.lineWidth=2;
+  h.beginPath();h.moveTo(80,50);h.lineTo(80,105);h.moveTo(40,77);h.lineTo(120,77);h.stroke();
+  h.fillStyle="#6d4c41";h.fillRect(190,170,150,55);
+  h.fillRect(180,160,20,75);h.fillRect(330,160,20,75);
+  h.fillStyle="#8d6e63";h.fillRect(195,175,140,20);
+  h.fillStyle="#263238";h.fillRect(220,55,100,60);
+  h.fillStyle=power>0?"#29b6f6":"#455a64";
+  h.fillRect(228,63,84,44);
+  if(power>0){
+    h.fillStyle="#81d4fa";
+    h.fillRect(240,75,20,10);
+    h.fillRect(270,80,30,8);
+  }
+  h.fillStyle="#c62828";h.fillRect(50,250,140,55);
+  h.fillStyle="#e53935";h.fillRect(55,255,130,25);
+  h.fillStyle="#b71c1c";h.fillRect(50,250,15,55);h.fillRect(175,250,15,55);
+  h.fillStyle="#3e2723";h.fillRect(400,140,110,90);
+  h.fillStyle="#1a1a1a";h.fillRect(410,150,40,30);
+  h.fillStyle="#78909c";h.fillRect(460,150,40,55);
+  h.fillStyle="#546e7a";h.fillRect(465,155,30,15);
+  h.fillStyle="#2e7d32";
+  h.beginPath();h.arc(480,280,18,0,Math.PI*2);h.fill();
+  h.fillStyle="#6d4c41";h.fillRect(472,290,16,25);
+  h.fillStyle="#fff8e1";
+  h.font="bold 16px Nunito";h.textAlign="center";
+  h.fillText(power>0?"Casa energizada ⚡":"Sua Casa - Sem energia local",270,30);
+}
+function craftCar(){
+  if(player.batteries<50){
+    showMessage(`Precisa de 50 baterias! Você tem ${player.batteries}`);
+    return;
+  }
+  if(cars.length){
+    showMessage("Você já tem um carro!");
+    return;
+  }
+  player.batteries-=50;
+  cars.push({x:player.x+60,y:player.y,occupied:false});
+  showMessage("🚗 Carro elétrico criado!");
+  log("Carro elétrico construído!");
+  unlockAchievement("car");
+  updateUI();
+  buildBuildingButtons();
+}
+
+// ========== MOCHILA ==========
+function openBackpack(){
+  const info=document.getElementById("backpackInfo");
+  info.innerHTML=`
+    <div><span>💰 Dinheiro</span><span style="color:#a5d6a7;font-weight:800">$${Math.floor(player.money)}</span></div>
+    <div><span>⚡ Energia</span><span style="color:#a5d6a7;font-weight:800">${Math.floor(player.energy)} MW</span></div>
+    <div><span>🔋 Baterias</span><span style="color:#a5d6a7;font-weight:800">${player.batteries}</span></div>
+    <div><span>⛏️ Nível da Picareta</span><span style="color:#a5d6a7;font-weight:800">${player.pickaxeLevel}</span></div>
+    <div><span>🔬 Eficiência</span><span style="color:#a5d6a7;font-weight:800">${player.efficiency.toFixed(2)}x</span></div>
+    <div><span>🏗️ Edifícios</span><span style="color:#a5d6a7;font-weight:800">${player.buildings}</span></div>
+    <div><span>⭐ Fama</span><span style="color:#fbbf24;font-weight:800">${Math.floor(player.fame)}</span></div>
+  `;
+  const grid=document.getElementById("backpackGrid");
+  grid.innerHTML="";
+  for(const [key,name] of Object.entries(RESOURCE_NAMES)){
+    const qty=player.resources[key]||0;
+    const div=document.createElement("div");
+    div.className="backpack-item";
+    div.innerHTML=`<span class="name">${name}</span><span class="qty">${qty}</span>`;
+    grid.appendChild(div);
+  }
+  document.getElementById("backpackModal").classList.add("show");
+}
+function closeBackpack(){
+  document.getElementById("backpackModal").classList.remove("show");
+}
+
+// ========== MERCADO MELHORADO ==========
+function openMarket(){
+  const list=document.getElementById("marketList");
+  list.innerHTML="";
+  const basePrices={wood:8,stone:6,coal:11,copper:19,iron:26,silver:42,gold:65,silicon:36,crystal:95};
+  
+  for(const [res,base] of Object.entries(basePrices)){
+    const fluctuation=0.75+Math.random()*0.5;
+    const price=Math.floor(base*fluctuation);
+    const sellPrice=Math.floor(price*0.55);
+    const name=RESOURCE_NAMES[res]||res;
+    const owned=player.resources[res]||0;
+    
+    const div=document.createElement("div");
+    div.className="market-item";
+    div.innerHTML=`
+      <div class="market-item-header">
+        <span class="market-item-name">${name}</span>
+        <span class="market-item-price">Compra: $${price} | Venda: $${sellPrice}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty('${res}',-1)">−</button>
+          <input type="number" class="qty-input" id="qty-${res}" value="1" min="1" max="999" onchange="updateMarketButtons('${res}',${price},${sellPrice})">
+          <button class="qty-btn" onclick="changeQty('${res}',1)">+</button>
+        </div>
+        <div style="color:#81c784;font-size:13px">Você tem: <strong>${owned}</strong></div>
+      </div>
+      <div class="market-actions">
+        <button class="btn-buy" id="buy-btn-${res}" onclick="buyResourceQty('${res}',${price})">Comprar 1 ($${price})</button>
+        <button class="btn-sell" id="sell-btn-${res}" onclick="sellResourceQty('${res}',${sellPrice})">Vender 1 ($${sellPrice})</button>
+      </div>
+    `;
+    list.appendChild(div);
+  }
+  document.getElementById("marketModal").classList.add("show");
+}
+
+function changeQty(res,delta){
+  const input=document.getElementById(`qty-${res}`);
+  let val=parseInt(input.value)||1;
+  val=Math.max(1,Math.min(999,val+delta));
+  input.value=val;
+  // Atualiza os botões
+  const buyBtn=document.getElementById(`buy-btn-${res}`);
+  const sellBtn=document.getElementById(`sell-btn-${res}`);
+  if(buyBtn){
+    const price=parseInt(buyBtn.getAttribute("onclick").match(/,(\d+)\)/)[1]);
+    buyBtn.textContent=`Comprar ${val} ($${price*val})`;
+  }
+  if(sellBtn){
+    const price=parseInt(sellBtn.getAttribute("onclick").match(/,(\d+)\)/)[1]);
+    sellBtn.textContent=`Vender ${val} ($${price*val})`;
+  }
+}
+
+function updateMarketButtons(res,buyPrice,sellPrice){
+  const input=document.getElementById(`qty-${res}`);
+  let val=parseInt(input.value)||1;
+  if(val<1){val=1;input.value=1;}
+  if(val>999){val=999;input.value=999;}
+  document.getElementById(`buy-btn-${res}`).textContent=`Comprar ${val} ($${buyPrice*val})`;
+  document.getElementById(`sell-btn-${res}`).textContent=`Vender ${val} ($${sellPrice*val})`;
+}
+
+function buyResourceQty(res,unitPrice){
+  const input=document.getElementById(`qty-${res}`);
+  const qty=Math.max(1,parseInt(input.value)||1);
+  const total=unitPrice*qty;
+  if(player.money<total){
+    showMessage(`Dinheiro insuficiente! Precisa de $${total}`);
+    return;
+  }
+  player.money-=total;
+  player.resources[res]=(player.resources[res]||0)+qty;
+  showMessage(`Comprou ${qty}x ${RESOURCE_NAMES[res]||res} por $${total}`);
+  updateResourcesUI();
+  updateUI();
+  openMarket(); // Atualiza a lista
+}
+
+function sellResourceQty(res,unitPrice){
+  const input=document.getElementById(`qty-${res}`);
+  const qty=Math.max(1,parseInt(input.value)||1);
+  const owned=player.resources[res]||0;
+  if(owned<qty){
+    showMessage(`Você só tem ${owned} de ${RESOURCE_NAMES[res]||res}`);
+    return;
+  }
+  const total=unitPrice*qty;
+  player.resources[res]-=qty;
+  player.money+=total;
+  showMessage(`Vendeu ${qty}x ${RESOURCE_NAMES[res]||res} por $${total}`);
+  updateResourcesUI();
+  updateUI();
+  openMarket(); // Atualiza a lista
+}
+
+function closeMarket(){document.getElementById("marketModal").classList.remove("show");}
+
+function openAchievements(){
+  const list=document.getElementById("achievementsList");
+  list.innerHTML="";
+  ACHIEVEMENTS.forEach(a=>{
+    const div=document.createElement("div");
+    div.className="achievement"+(a.unlocked?"":" locked");
+    div.innerHTML=`<strong>${a.icon} ${a.name}</strong><br><span style="color:#81c784;font-size:12px">${a.desc}</span>`;
+    list.appendChild(div);
+  });
+  document.getElementById("achievementsModal").classList.add("show");
+}
+function closeAchievements(){document.getElementById("achievementsModal").classList.remove("show");}
+
+document.addEventListener("keydown",e=>{
+  const k=e.key.toLowerCase();
+  if(["w","a","s","d"].includes(k)){keys[k]=true;e.preventDefault();}
+  if(k==="e"&&gameStarted&&!paused){e.preventDefault();interact();}
+  if(k==="escape"){selectedBuilding=null;document.querySelectorAll(".building-btn").forEach(el=>el.classList.remove("selected"));}
+  if(gameStarted&&!paused&&!isInHouse){
+    const keysMap={"1":"solar","2":"wind","3":"hydro","4":"battery","5":"research","6":"house","7":"market"};
+    if(keysMap[k]){
+      const btn=[...document.querySelectorAll(".building-btn")].find(b=>b.dataset.key===k);
+      if(btn&&!btn.classList.contains("locked")) btn.click();
+    }
+  }
+});
+document.addEventListener("keyup",e=>{
+  const k=e.key.toLowerCase();
+  if(["w","a","s","d"].includes(k)) keys[k]=false;
+});
+canvas.addEventListener("click",e=>{
+  if(!gameStarted||paused||isInHouse) return;
+  const rect=canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left+cameraX;
+  const my=e.clientY-rect.top+cameraY;
+  const tx=Math.floor(mx/TILE),ty=Math.floor(my/TILE);
+  if(isInCave){
+    if(currentTool==="pickaxe") mineOre(tx,ty);
+    else if(canWalk(mx,my)){player.targetX=mx;player.targetY=my;}
+    return;
+  }
+  if(selectedBuilding){
+    if(tx>=0&&tx<COLS&&ty>=0&&ty<ROWS) placeBuilding(0,tx,ty,selectedBuilding);
+  } else {
+    if(canWalk(mx,my)&&!inCar){player.targetX=mx;player.targetY=my;}
+  }
+});
+
+function hasResources(p,cost){
+  for(const [res,amount] of Object.entries(cost)){
+    if(res==="money"){if(p.money<amount) return false;}
+    else if((p.resources[res]||0)<amount) return false;
+  }
+  return true;
+}
+function consumeResources(p,cost){
+  for(const [res,amount] of Object.entries(cost)){
+    if(res==="money") p.money-=amount;
+    else p.resources[res]-=amount;
+  }
+}
+function placeBuilding(playerId,x,y,type){
+  const p=players.find(pl=>pl.id===playerId);
+  const b=BUILDINGS[type];
+  const tile=map[y][x];
+  if(tile.building){if(p.isPlayer) showMessage("Terreno ocupado!");return false;}
+  if(tile.type==="mountain"||tile.type==="cave_entrance"||tile.type==="bridge"){
+    if(p.isPlayer) showMessage("Não pode construir aqui!");return false;
+  }
+  if(type==="hydro"&&tile.type!=="water"){if(p.isPlayer) showMessage("Hidro precisa de água!");return false;}
+  if(type!=="hydro"&&tile.type==="water"){if(p.isPlayer) showMessage("Só hidro na água!");return false;}
+  if(b.needsBatteries&&p.isPlayer&&p.batteries<b.needsBatteries){
+    showMessage(`Precisa de ${b.needsBatteries} baterias!`);return false;
+  }
+  if(!hasResources(p,b.cost)){if(p.isPlayer) showMessage("Recursos insuficientes!");return false;}
+  consumeResources(p,b.cost);
+  if(b.needsBatteries&&p.isPlayer) p.batteries-=b.needsBatteries;
+  tile.building=type;tile.owner=playerId;p.buildings++;
+  p.fame+=type==="house"?8:(type==="research"?20:7);
+  if(type==="research") p.efficiency+=0.09;
+  if(p.isPlayer){
+    log(`Construiu ${b.icon} ${b.name}`);
+    updateResourcesUI();updateUI();
+    selectedBuilding=null;
+    document.querySelectorAll(".building-btn").forEach(el=>el.classList.remove("selected"));
+    buildBuildingButtons();
+    checkVictory();
+    if(p.buildings===1) unlockAchievement("first_build");
+    if(countResearch()>=3) unlockAchievement("research");
+  }
+  return true;
+}
+function npcThink(npc){
+  const chance=npc.aggressive||0.28;
+  if(Math.random()>chance) return;
+  let possible=Object.keys(BUILDINGS).filter(k=>{
+    const b=BUILDINGS[k];
+    if(b.needsBatteries) return false;
+    return hasResources(npc,b.cost);
+  });
+  if(npc.elite){
+    const prio=["solar","wind","hydro","research","battery","house","market"];
+    possible=possible.sort((a,b)=>prio.indexOf(a)-prio.indexOf(b));
+  }
+  if(!possible.length){
+    if(npc.energy>35){
+      const s=Math.floor(npc.energy*(npc.elite?0.42:0.32));
+      npc.money+=s*1.05;
+      npc.energy-=s;
+      npc.fame+=0.4;
+    }
+    return;
+  }
+  const type=possible[Math.floor(Math.random()*Math.min(possible.length,npc.elite?3:possible.length))];
+  const candidates=[];
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+    const t=map[y][x];
+    if(t.building||t.type==="mountain"||t.type==="cave_entrance"||t.type==="bridge") continue;
+    if(type==="hydro"&&t.type!=="water") continue;
+    if(type!=="hydro"&&t.type==="water") continue;
+    candidates.push({x,y});
+  }
+  if(!candidates.length) return;
+  const pos=candidates[Math.floor(Math.random()*candidates.length)];
+  if(placeBuilding(npc.id,pos.x,pos.y,type)&&Math.random()<0.25){
+    log(`${npc.name} construiu ${BUILDINGS[type].icon}`);
+  }
+}
+function produceEnergy(){
+  players.forEach(p=>{
+    let total=0;
+    for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++){
+      const t=map[y][x];
+      if(t.owner===p.id&&t.building){
+        let prod=(BUILDINGS[t.building].production||0)*p.efficiency;
+        if(t.building==="solar"&&!isDay) prod=0;
+        if(weather==="rain"&&t.building==="solar") prod*=0.45;
+        if(weather==="windy"&&t.building==="wind") prod*=1.4;
+        if(weather==="cloudy"&&t.building==="solar") prod*=0.7;
+        total+=prod;
+      }
+    }
+    p.energy+=total/13;
+    if(total>0) p.fame+=total*0.0018;
+  });
+  if(player.energy>=10) unlockAchievement("ten_mw");
+}
+function updateTime(dt){
+  if(paused) return;
+  gameTime+=dt;
+  const wasDay=isDay;
+  isDay=(gameTime%FULL_DAY)<DAY_DURATION;
+  if(wasDay!==isDay){
+    document.getElementById("dayNight").textContent=isDay?"☀️ Dia":"🌙 Noite";
+    if(isDay){
+      dayCount++;
+      if(dayCount>30){dayCount=1;monthCount++;if(monthCount>12){monthCount=1;yearCount++;}}
+      log(`Novo dia! Dia ${dayCount}`);
+    }
+  }
+  document.getElementById("dateInfo").textContent=`Dia ${dayCount} • Mês ${monthCount} • Ano ${yearCount}`;
+}
+function updateResourcesUI(){
+  const r=player.resources;
+  document.getElementById("resources").innerHTML=`
+    <div class="res-item"><span>🪵 Madeira</span><span>${r.wood||0}</span></div>
+    <div class="res-item"><span>🪨 Pedra</span><span>${r.stone||0}</span></div>
+    <div class="res-item"><span>⬛ Carvão</span><span>${r.coal||0}</span></div>
+    <div class="res-item"><span>🟠 Cobre</span><span>${r.copper||0}</span></div>
+    <div class="res-item"><span>⚙️ Ferro</span><span>${r.iron||0}</span></div>
+    <div class="res-item"><span>⚪ Prata</span><span>${r.silver||0}</span></div>
+    <div class="res-item"><span>🟡 Ouro</span><span>${r.gold||0}</span></div>
+    <div class="res-item"><span>💎 Silício</span><span>${r.silicon||0}</span></div>
+    <div class="res-item"><span>✨ Cristal</span><span>${r.crystal||0}</span></div>`;
+}
+function updateUI(){
+  document.getElementById("money").textContent=Math.floor(player.money);
+  document.getElementById("energy").textContent=Math.floor(player.energy);
+  document.getElementById("fame").textContent=Math.floor(player.fame);
+  document.getElementById("batteries").textContent=player.batteries;
+  document.getElementById("tech").textContent=player.efficiency.toFixed(2)+"x";
+  const sorted=[...players].sort((a,b)=>b.fame-a.fame||b.energy-a.energy);
+  const rankEl=document.getElementById("ranking");
+  rankEl.innerHTML="";
+  sorted.forEach((p,i)=>{
+    const li=document.createElement("li");
+    li.className=p.isPlayer?"you":(p.elite?"elite":"npc");
+    const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":"";
+    li.innerHTML=`
+      <div>
+        <span>${medal} ${i+1}. ${p.name}${p.elite?" 🔥":""}</span>
+        <div class="fame">⭐ ${Math.floor(p.fame)}</div>
+      </div>
+      <span style="color:#a5d6a7">${Math.floor(p.energy)} MW</span>`;
+    rankEl.appendChild(li);
+  });
+  const myRank=sorted.findIndex(p=>p.isPlayer)+1;
+  document.getElementById("rank").textContent=`${myRank}º`;
+  if(myRank<=5) unlockAchievement("rank5");
+  if(myRank===1) unlockAchievement("rank1");
+  checkVictory();
+}
+function buildBuildingButtons(){
+  const container=document.getElementById("buildings");
+  container.innerHTML="";
+  for(const [key,b] of Object.entries(BUILDINGS)){
+    const locked=b.needsBatteries&&player.batteries<b.needsBatteries;
+    const costStr=Object.entries(b.cost).map(([k,v])=>k==="money"?`$${v}`:`${v}${k.slice(0,2)}`).join(" ")+(b.needsBatteries?` +${b.needsBatteries}🔋`:"");
+    const btn=document.createElement("div");
+    btn.className="building-btn"+(locked?" locked":"");
+    btn.dataset.key=b.key;
+    btn.innerHTML=`
+      <div class="icon">${b.icon}</div>
+      <div class="name">${b.name} <span style="opacity:.6">[${b.key}]</span></div>
+      <div class="cost">${costStr}</div>
+      <div class="cost" style="color:#a5d6a7">${b.production?`+${b.production}MW`:(b.isHouse?"Moradia":"Utilidade")}</div>`;
+    if(!locked){
+      btn.onclick=()=>{
+        document.querySelectorAll(".building-btn").forEach(el=>el.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedBuilding=key;
+        currentTool="hand";
+        selectTool("hand");
+        showMessage(`Selecionado: ${b.name} (clique no mapa)`);
+      };
+    }
+    container.appendChild(btn);
+  }
+}
+function log(msg){
+  const el=document.getElementById("log");
+  const div=document.createElement("div");
+  div.textContent="• "+msg;
+  el.prepend(div);
+  if(el.children.length>20) el.lastChild.remove();
+}
+function showMessage(text){
+  const el=document.getElementById("message");
+  el.textContent=text;
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2800);
+}
+function sellEnergy(){
+  if(player.energy<20){showMessage("Precisa de pelo menos 20 MW");return;}
+  const sold=Math.floor(player.energy*0.5);
+  const gain=Math.floor(sold*0.95);
+  player.money+=gain;
+  player.energy-=sold;
+  player.fame+=1.5;
+  showMessage(`Vendeu ${sold} MW por $${gain}`);
+  updateUI();
+}
+function pauseGame(){
+  paused=!paused;
+  showMessage(paused?"⏸️ Jogo pausado":"▶️ Continuando...");
+}
+function saveGame(){
+  const data={
+    player,dayCount,monthCount,yearCount,gameTime,isDay,weather,
+    map:map.map(row=>row.map(t=>({type:t.type,building:t.building,owner:t.owner}))),
+    achievements:ACHIEVEMENTS.map(a=>({id:a.id,unlocked:a.unlocked})),
+    batteries:player.batteries,cars:cars.length
+  };
+  localStorage.setItem("imperioRenovavelSave",JSON.stringify(data));
+  showMessage("💾 Jogo salvo com sucesso!");
+  log("Progresso salvo.");
+}
+function loadGame(){
+  const raw=localStorage.getItem("imperioRenovavelSave");
+  if(!raw){showMessage("Nenhum save encontrado");return;}
+  try{
+    const data=JSON.parse(raw);
+    Object.assign(player,data.player);
+    dayCount=data.dayCount;monthCount=data.monthCount;yearCount=data.yearCount;
+    gameTime=data.gameTime;isDay=data.isDay;weather=data.weather||"sunny";
+    data.map.forEach((row,y)=>row.forEach((t,x)=>{
+      map[y][x].building=t.building;
+      map[y][x].owner=t.owner;
+    }));
+    data.achievements.forEach(a=>{
+      const found=ACHIEVEMENTS.find(x=>x.id===a.id);
+      if(found) found.unlocked=a.unlocked;
+    });
+    if(data.cars>0&&cars.length===0){
+      cars.push({x:player.x+50,y:player.y,occupied:false});
+    }
+    updateResourcesUI();updateUI();buildBuildingButtons();
+    document.getElementById("dayNight").textContent=isDay?"☀️ Dia":"🌙 Noite";
+    showMessage("📂 Jogo carregado!");
+    log("Progresso carregado com sucesso.");
+  }catch(e){
+    showMessage("Erro ao carregar save");
+  }
+}
+
+let lastTime=performance.now();
+function gameLoop(now=performance.now()){
+  if(!gameStarted) return;
+  const dt=now-lastTime;
+  lastTime=now;
+  if(!paused&&!isInHouse){
+    tick++;
+    updateTime(dt);
+    updateWeather(dt);
+    updatePlayer();
+    if(!isInCave){
+      npcs.forEach(npc=>{
+        npc.moveTimer--;
+        if(npc.moveTimer<=0||Math.hypot(npc.x-npc.targetX,npc.y-npc.targetY)<15){
+          npc.targetX=200+Math.random()*(COLS*TILE-400);
+          npc.targetY=200+Math.random()*(ROWS*TILE-400);
+          npc.moveTimer=110+Math.random()*150;
+        }
+        const dx=npc.targetX-npc.x,dy=npc.targetY-npc.y,dist=Math.hypot(dx,dy);
+        if(dist>8){
+          const mx=(dx/dist)*npc.speed,my=(dy/dist)*npc.speed;
+          if(canWalk(npc.x+mx,npc.y)) npc.x+=mx;
+          if(canWalk(npc.x,npc.y+my)) npc.y+=my;
+          npc.walkFrame++;
+        }
+      });
+      produceEnergy();
+      if(tick%12===0) npcs.forEach(npcThink);
+    }
+    updateUI();
+  }
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+</script>
+</body>
+</html>
